@@ -5,100 +5,104 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Mèo tiết kiệm">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="theme-color" content="#4a4247">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ddd3c3">
 <link rel="icon" href="icon.png">
 <link rel="apple-touch-icon" href="icon.png">
 <title>Mèo tiết kiệm</title>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--ink:#fff;--mute:#ffffffb3;--line:#ffffff24;--glass:#ffffff14;--glass2:#ffffff24;--cat:#ffb35c;--bad:#ffa9a0;--good:#9ff0c4;
---c-vnd:#6fb1ff;--c-coin:#ff9f4a;--c-gold:#f6cf45;--c-dep:#4fd6a0;--c-loan:#c79bff}
+:root{color-scheme:light;--ink:#2f221c;--mute:#76665a;--line:#e3d9c9;--card:#fbf8f2;--paper:#ddd3c3;--leather:#46302a;--cream:#f3ead8;--green:#2f5a43;--bad:#ac372c;--good:#2c7249;--cat:#c9a14e;
+--c-vnd:#3d6c99;--c-coin:#b9661f;--c-gold:#9c7716;--c-dep:#2f7452;--c-loan:#7b4f8e;
+--serif:"Fraunces",Georgia,"Times New Roman",serif;--lift:0 1px 0 #fff inset,0 1px 2px #4a32201f,0 8px 18px -8px #4a322040}
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;color:var(--ink);font:14px/1.5 "Be Vietnam Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:#4a4247}
-/* nền: căn phòng có cửa sổ nắng, làm nhoè */
-body::before{content:"";position:fixed;inset:-10vh -10vw;z-index:-1;background:
- radial-gradient(28% 34% at 86% 24%,#f6dcb4 0,#f6dcb400 100%),
- radial-gradient(30% 26% at 12% 12%,#b9c3cc 0,#b9c3cc00 100%),
- radial-gradient(36% 30% at 14% 84%,#9a6a4c 0,#9a6a4c00 100%),
- radial-gradient(44% 30% at 70% 98%,#7a5b4b 0,#7a5b4b00 100%),
- linear-gradient(165deg,#807a80,#4c4449 55%,#3b3033)}
-.shell{max-width:1180px;margin:0 auto;padding:calc(12px + env(safe-area-inset-top)) 10px calc(100px + env(safe-area-inset-bottom))}
-main{background:#2a242a5c;border:1px solid var(--line);border-radius:30px;padding:14px;backdrop-filter:blur(34px) saturate(1.3);-webkit-backdrop-filter:blur(34px) saturate(1.3);box-shadow:0 30px 70px #0006,inset 0 1px #ffffff30}
-header{display:flex;align-items:center;gap:10px}
-.logo{width:50px;height:50px;flex:none}
-.brand{flex:1;min-width:0}.brand strong{display:block;font-size:17px;line-height:1.2}
-h1{font-size:12px;font-weight:500;color:var(--mute);margin:0}
-h2{font-size:17px;margin:22px 4px 10px;font-weight:600}
+body{margin:0;min-height:100vh;color:var(--ink);font:14px/1.5 "Be Vietnam Pro",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:radial-gradient(120% 90% at 50% 0,#e8e0d2,#d3c8b6) fixed var(--paper)}
+.shell{max-width:1180px;margin:0 auto;padding:calc(10px + env(safe-area-inset-top)) 12px calc(104px + env(safe-area-inset-bottom))}
 button,input,select{font:inherit;color:inherit}
-button{border:1px solid var(--line);background:var(--glass);border-radius:99px;padding:9px 16px;cursor:pointer;font-weight:500}
-button:hover{background:var(--glass2)}
-button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--cat);outline-offset:2px}
-button.pri{background:#fff;border-color:#fff;color:#241d22;font-weight:600}
+button{border:1px solid #d6cab6;background:linear-gradient(#fffdf9,#f1ebdf);border-radius:10px;padding:9px 15px;cursor:pointer;font-weight:600;box-shadow:0 1px 2px #4a322026,0 1px 0 #fff inset}
+button:hover{filter:brightness(.97)}
+button:active{transform:translateY(1px)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+button.pri{background:linear-gradient(#3d6f54,#2a523d);border-color:#22442f;color:#fff;box-shadow:0 2px 4px #1d3a2a55,0 1px 0 #ffffff33 inset}
 button.sm{padding:6px 12px;font-size:12.5px}
 button.bad{color:var(--bad)}
-button.icon{width:40px;height:40px;padding:0;display:grid;place-items:center;flex:none}
+button.icon{width:38px;height:38px;padding:0;border-radius:50%;display:grid;place-items:center;flex:none}
+button.gold{background:radial-gradient(circle at 35% 30%,#f3dc9a,#c39a45);border-color:#a8822f;color:#4a3410}
 svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
-#status:not(:empty){margin:10px 4px 0;font-size:12.5px;color:#ffe2b8}
-.card{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:16px;margin-top:10px}
+
+header{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:8px 10px;box-shadow:var(--lift)}
+.logo{width:44px;height:44px;flex:none}
+.brand{flex:1;min-width:0}.brand strong{display:block;font:600 18px/1.2 var(--serif)}
+h1{font-size:12px;font-weight:500;color:var(--mute);margin:0}
+.date{display:none}
+h2{font:600 19px/1.3 var(--serif);margin:22px 2px 10px}
+h3{font:600 16px/1.3 var(--serif);margin:0 0 10px}
+#status:not(:empty){margin:10px 2px 0;padding:8px 12px;font-size:12.5px;border-radius:10px;background:#f6e6bd;border:1px solid #e2c98a;color:#5d4410}
+.card,.panel,.hero{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--lift)}
+.card{padding:16px;margin-top:10px}.panel{padding:16px}
 .mute{color:var(--mute);font-size:12.5px}
 .num{font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
 .row{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .row>:last-child{text-align:right}
 .up{color:var(--good)}.down{color:var(--bad)}
-a{color:#bcdcff}
+a{color:var(--c-vnd)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.bar{height:7px;border-radius:9px;overflow:hidden;background:#ffffff26;margin:14px 0 8px}.bar i{display:block;height:100%}
-.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px;margin-top:12px}.list>.card{margin:0}
+.bar{height:8px;border-radius:9px;overflow:hidden;background:#e9e1d2;box-shadow:0 1px 2px #4a322030 inset;margin:12px 0 8px}.bar i{display:block;height:100%;border-radius:9px}
+.list{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px;margin-top:12px}.list>.card{margin:0}
+.hero{padding:20px;margin-top:14px;border-top:4px solid var(--tone)}
+.total{font:600 clamp(28px,8vw,44px)/1.2 var(--serif);font-variant-numeric:lining-nums tabular-nums;overflow-wrap:anywhere;margin:2px 0 6px}
 
-/* thẻ lớn */
-.hero{position:relative;margin-top:14px;border-radius:26px;padding:24px 20px 20px;border:1px solid var(--line);
- background:radial-gradient(90% 120% at 100% 0,color-mix(in srgb,var(--tone) 62%,transparent),transparent 70%),linear-gradient(150deg,#2b2236e0,#1b1a28e8)}
-.total{font-size:clamp(30px,8.4vw,52px);font-weight:700;letter-spacing:-.02em;line-height:1.15;font-variant-numeric:tabular-nums;overflow-wrap:anywhere;margin:4px 0 6px}
-.hero .acts{margin-top:18px}
-.split{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
-.donut{width:100%;height:8px;border-radius:9px;background:linear-gradient(90deg,var(--ring))}
-
-.home{display:grid;gap:0;grid-template-areas:"hero" "wallets" "prices" "recent";grid-template-columns:minmax(0,1fr)}
-.a-hero{grid-area:hero}.a-wallets{grid-area:wallets}.a-prices{grid-area:prices}.a-recent{grid-area:recent}
-.a-prices,.a-recent{margin-top:14px}
+/* trang tổng */
+.greet{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin:18px 2px 14px}
+.greet h2{font-size:clamp(25px,7vw,34px);margin:0;line-height:1.2}.greet em{color:var(--green);font-weight:500}
+.greet .acts{margin:0}
+.home{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);grid-template-areas:"sum" "wallets" "dial" "recent" "prices"}
+.a-sum{grid-area:sum}.a-wallets{grid-area:wallets}.a-dial{grid-area:dial}.a-recent{grid-area:recent}.a-prices{grid-area:prices}
 .wallets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
-.wal{position:relative;display:flex;flex-direction:column;align-items:flex-start;text-align:left;border-radius:22px;padding:14px;min-height:164px;overflow:hidden;
- background:linear-gradient(170deg,color-mix(in srgb,var(--tone) 55%,#2a2430) 0,#221d29 100%)}
-.wal:hover{background:linear-gradient(170deg,color-mix(in srgb,var(--tone) 70%,#2a2430) 0,#26202e 100%)}
+.wal{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border-radius:16px;padding:13px;background:var(--card);border-color:var(--line);box-shadow:var(--lift);font-weight:400;min-width:0}
 .wal:last-child:nth-child(odd){grid-column:1/-1}
-.wal .art{position:absolute;right:-12px;top:-10px;width:96px;height:96px;opacity:.28;stroke-width:1.2}
-.wal .name{margin-top:auto;font-weight:600}.wal .num{font-size:15.5px}
-.panel{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:14px}
-.panel h3{font-size:14px;margin:0 0 10px}
-.line{display:flex;align-items:center;gap:10px;padding:6px 0}.line>div{flex:1;min-width:0}.line b{font-weight:600}
+.wal .head{display:flex;align-items:center;gap:8px;font-weight:600;font-size:12.5px;color:var(--mute)}
+.wal .num{font:600 clamp(15px,4.4vw,19px)/1.3 var(--serif);font-variant-numeric:lining-nums tabular-nums;margin:10px 0 6px}
+.pill{font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 7px;background:#ece5d6;color:var(--mute)}
+.pill.up{background:#dcecdf;color:var(--good)}.pill.down{background:#f4dcd7;color:var(--bad)}
+.badge{width:34px;height:34px;border-radius:10px;flex:none;display:grid;place-items:center;color:var(--tone);background:linear-gradient(#fffdf9,#efe8da);border:1px solid var(--line);box-shadow:0 1px 2px #4a322026;font-weight:700}
+.badge svg.i{width:18px;height:18px}
+.share{display:grid;grid-template-columns:76px minmax(0,1fr) 40px;gap:10px;align-items:center;font-size:12.5px;margin-top:9px}
+.share .bar{margin:0}.share span:last-child{text-align:right;color:var(--mute)}
+.line{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px dashed var(--line)}.line:first-of-type{border-top:0}.line>div{flex:1;min-width:0}
 .line .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.badge{width:38px;height:38px;border-radius:12px;flex:none;display:grid;place-items:center;background:color-mix(in srgb,var(--tone) 38%,transparent);font-weight:700}
-.badge svg.i{width:19px;height:19px}
+.dial{text-align:center}.dial h3{text-align:left}
+.dial svg{width:100%;max-width:230px;display:block;margin:0 auto}
 
-nav{position:fixed;z-index:5;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;padding:5px;border-radius:28px;background:#2a242ab8;border:1px solid var(--line);backdrop-filter:blur(30px);-webkit-backdrop-filter:blur(30px);max-width:560px;margin:0 auto}
-nav button{border:0;background:none;flex:1;min-width:0;padding:7px 0 5px;border-radius:22px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9.5px;color:var(--mute);white-space:nowrap}
-nav button.on{background:var(--glass2);color:#fff;font-weight:600}
+/* thanh da: dưới đáy trên điện thoại, bên trái trên máy tính */
+nav{position:fixed;z-index:5;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));max-width:560px;margin:0 auto;display:flex;padding:6px;border-radius:20px;background:linear-gradient(#52382f,#38241f);outline:1px dashed #cfae8a55;outline-offset:-4px;box-shadow:0 10px 24px -8px #2a181299}
+nav button{border:1px solid transparent;background:none;box-shadow:none;color:#e6d7c6;flex:1;min-width:0;padding:6px 0 5px;border-radius:13px;display:flex;flex-direction:column;align-items:center;gap:2px;font-size:9.5px;font-weight:500;white-space:nowrap}
+nav button.on{background:linear-gradient(#fbf6ea,#eadfc8);color:#3a261f;font-weight:700;box-shadow:0 2px 5px #0005}
+nav .side{display:none}
 
 @media (max-width:359px){nav button{font-size:8px}}
-@media (min-width:640px){.donut{width:122px;height:122px;border-radius:50%;flex:none;background:conic-gradient(var(--ring));-webkit-mask:radial-gradient(circle,#0000 40px,#000 41px);mask:radial-gradient(circle,#0000 40px,#000 41px)}.wallets{grid-template-columns:repeat(5,minmax(0,1fr))}.wal:last-child:nth-child(odd){grid-column:auto}.wal{min-height:190px}}
+@media (min-width:640px){.wallets{grid-template-columns:repeat(3,minmax(0,1fr))}.wal:last-child:nth-child(odd){grid-column:auto}}
 @media (min-width:980px){
- .shell{padding:32px 28px 32px 118px}
- main{padding:20px}
- nav{left:max(18px,calc(50% - 572px));right:auto;top:50%;bottom:auto;transform:translateY(-50%);flex-direction:column;gap:4px;width:76px}
- nav button{flex:none;height:58px;justify-content:center;border-radius:99px}
- .home{grid-template-columns:292px minmax(0,1fr);column-gap:16px;grid-template-areas:"prices hero" "prices wallets" "recent wallets";grid-template-rows:auto auto 1fr;align-items:start}
- .a-prices{margin-top:14px}.a-recent{margin-top:16px}
- .a-wallets h2{margin-top:16px}
- .wal{padding:12px}.wal .num{font-size:14px}
+ .shell{max-width:1360px;padding:18px 22px 28px 262px}
+ nav{top:14px;bottom:14px;left:max(14px,calc(50% - 666px));right:auto;margin:0;width:226px;flex-direction:column;align-items:stretch;gap:3px;padding:16px 12px;overflow-y:auto;outline-offset:-6px}
+ nav button{flex:none;flex-direction:row;gap:11px;padding:10px 12px;font-size:13.5px}
+ nav .side{display:block;color:#e6d7c6}
+ nav .name{display:flex;align-items:center;gap:10px;font:600 17px/1.2 var(--serif);color:#fbf3e4;padding:2px 4px 8px}
+ nav .name svg{width:46px;height:46px;flex:none;background:radial-gradient(circle,#fbf3e0,#e2c98c);border-radius:50%;padding:4px}
+ nav .group{font-size:11.5px;color:#b59c8a;padding:12px 12px 3px}
+ nav .purse{margin-top:auto;flex:none;border-radius:13px;padding:12px;background:linear-gradient(#fbf6ea,#e9ddc4);color:#3a261f;border:2px solid #b89350}
+ nav .purse b{display:block;font:600 17px/1.4 var(--serif);overflow-wrap:anywhere}
+ header{padding:10px 14px}.logo,.brand strong{display:none}h1{font:600 17px/1.3 var(--serif);color:var(--ink)}
+ .date{display:block;text-align:right;font-size:11.5px;color:var(--mute);line-height:1.35}.date b{display:block;font:600 15px var(--serif);color:var(--ink)}
+ .wallets{grid-template-columns:repeat(5,minmax(0,1fr))}.wal .num{font-size:clamp(14px,1.35vw,19px)}
+ .home{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"wallets wallets wallets wallets wallets wallets" "sum sum sum sum dial dial" "recent recent recent prices prices prices"}
 }
-dialog{border:1px solid var(--line);border-radius:26px;background:#2d262eee;color:var(--ink);width:min(94vw,440px);padding:20px;box-shadow:0 30px 80px #0009}
-dialog::backdrop{background:#150f1480;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-dialog>form>b{font-size:17px}
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);width:min(94vw,440px);padding:20px;box-shadow:0 30px 70px #2a181270}
+dialog::backdrop{background:#3a261f80;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+dialog>form>b{font:600 19px var(--serif)}
 label{display:block;margin-top:12px;font-size:12.5px;color:var(--mute)}
-input,select{width:100%;margin-top:4px;padding:10px 13px;border:1px solid var(--line);border-radius:14px;background:#ffffff12;font-size:16px}
-select option{background:#2d262e}
-input[type=checkbox]{width:auto;margin-right:8px;accent-color:var(--cat)}
+input,select{width:100%;margin-top:4px;padding:10px 12px;border:1px solid #d6cab6;border-radius:10px;background:#fff;box-shadow:0 1px 3px #4a32201a inset;font-size:16px}
+input[type=checkbox]{width:auto;margin-right:8px;accent-color:var(--green);box-shadow:none}
 .err{color:var(--bad);font-size:13px;margin-top:8px}
 </style>
 </head>
@@ -109,7 +113,8 @@ input[type=checkbox]{width:auto;margin-right:8px;accent-color:var(--cat)}
 <div class="shell"><main>
 <header><svg class="logo" aria-hidden="true"><use href="#cat"/></svg>
 <div class="brand"><strong>Mèo tiết kiệm</strong><h1 id="title">Tổng tài sản</h1></div>
-<button class="icon" data-act="hide" aria-label="Ẩn hoặc hiện số tiền"></button><button class="icon" data-act="refresh" aria-label="Cập nhật giá"></button></header>
+<div class="date" id="date"></div>
+<button class="icon" data-act="hide" aria-label="Ẩn hoặc hiện số tiền"></button><button class="icon gold" data-act="refresh" aria-label="Cập nhật giá"></button></header>
 <div id="status" role="status"></div>
 <div id="view"></div>
 </main></div>
@@ -311,7 +316,7 @@ const ic=(n,cls='')=>`<svg class="i ${cls}" viewBox="0 0 24 24" aria-hidden="tru
 const TABS=[['home','Tổng'],['cash','Ví VND'],['coin','Coin'],['gold','Vàng'],['dep','Tiết kiệm'],['loan','Cho mượn'],['set','Cài đặt']];
 const TONE={home:'var(--cat)',cash:'var(--c-vnd)',coin:'var(--c-coin)',gold:'var(--c-gold)',dep:'var(--c-dep)',loan:'var(--c-loan)'};
 const btn=(act,label,id='',cls='sm')=>`<button class="${cls}" data-act="${act}" data-id="${esc(id)}">${label}</button>`;
-const hero=(v,sub='',acts='',label='')=>`<section class="hero" style="--tone:${TONE[tab]}"><div class="mute">${label}</div><div class="total">${vnd(v)}</div><div class="mute">${sub}</div>${acts?`<div class="acts">${acts}</div>`:''}</section>`;
+const hero=(v,sub='',acts='',label='')=>`<section class="hero" style="--tone:${TONE[tab]}"><div class="row"><div class="mute">${label}</div>${badge(TONE[tab],ic(tab))}</div><div class="total">${vnd(v)}</div><div class="mute">${sub}</div>${acts?`<div class="acts">${acts}</div>`:''}</section>`;
 const signed=(g,pct)=>`<span class="${g>=0?'up':'down'}">${g>=0?'+':'−'}${vnd(Math.abs(g))} (${g>=0?'+':'−'}${Math.abs(pct).toFixed(2).replace('.',',')}%)</span>`;
 function pnlSummary(list,types){
   let now=0,cost=0,gain=0,base=0;
@@ -348,25 +353,49 @@ const views={
   home(){
     const parts=[['cash','Ví VND',cashBal()],['coin','Coin',coinVal()],['gold','Vàng',goldVal()],['dep','Tiết kiệm',depVal()],['loan','Cho mượn',loanVal()]];
     const total=parts.reduce((s,p)=>s+p[2],0), pos=parts.reduce((s,p)=>s+Math.max(0,p[2]),0);
+    const share=v=>pos?Math.round(Math.max(0,v)/pos*100):0;
     const accrued=openDeps().reduce((s,d)=>s+interest(d.principal,d.rate,d.start,today()),0);
-    const next=openDeps().sort((a,b)=>a.end.localeCompare(b.end))[0];
-    let at=0;
-    const ring=pos?parts.map(p=>{const from=at;at+=Math.max(0,p[2])/pos*100;return`${TONE[p[0]]} ${from}% ${at}%`}).join(','):'#ffffff2e 0 100%';
-    const prices=[['coin','coin','USDT',unit.USDT()],['coin','coin','Bitcoin',unit.BTC()],['gold','gold','Vàng SJC, 1 chỉ',unit.sjc()],['gold','gold','Vàng 24K, 1 chỉ',unit.k24()]];
+    const open=openDeps().sort((a,b)=>a.end.localeCompare(b.end)), next=open[0];
+    const loans=db.loans.filter(l=>left(l)>0).length;
+    /* nhãn nhỏ: coin, vàng hiện % lãi lỗ; còn lại hiện tỷ trọng */
+    const pill=([k,,v])=>{
+      if(k==='coin'||k==='gold'){
+        const list=k==='coin'?db.coins:db.gold; let now=0,cost=0;
+        (k==='coin'?['USDT','BTC']:['sjc','k24']).forEach(t=>{const h=holding(list,t);if(h.known&&h.cost&&unit[t]()){now+=h.q*unit[t]();cost+=h.cost}});
+        if(cost){const p=(now-cost)/cost*100;return`<span class="pill ${p>=0?'up':'down'}">${p>=0?'+':'−'}${Math.abs(p).toFixed(2).replace('.',',')}%</span>`}
+      }
+      return`<span class="pill">${share(v)}% tài sản</span>`;
+    };
+    const prices=[['coin','USDT',unit.USDT()],['coin','Bitcoin',unit.BTC()],['gold','Vàng SJC, 1 chỉ',unit.sjc()],['gold','Vàng 24K, 1 chỉ',unit.k24()]];
     const recent=[...db.cash.map(t=>({...t,k:'cash',title:t.note,val:(t.amount>0?'+':'')+vnd(t.amount)})),
       ...db.coins.map(t=>({...t,k:'coin',title:(t.qty>0?'Thêm ':'Bớt ')+t.type,val:qty(Math.abs(t.qty))})),
       ...db.gold.map(t=>({...t,k:'gold',title:(t.qty>0?'Thêm vàng ':'Bớt vàng ')+(t.type==='sjc'?'SJC':'24K'),val:qty(Math.abs(t.qty))+' chỉ'}))]
-      .sort((a,b)=>b.date.localeCompare(a.date)||b.n-a.n).slice(0,4);
-    return`<div class="home">
-    <section class="a-hero hero" style="--tone:${TONE.home}"><div class="split"><div>
-      <div class="mute">Tổng tài sản</div><div class="total">${vnd(total)}</div>
+      .sort((a,b)=>b.date.localeCompare(a.date)||b.n-a.n).slice(0,5);
+    const h=new Date().getHours(), part=h<11?'sáng':h<14?'trưa':h<18?'chiều':'tối';
+    /* đồng hồ: khoản gửi sắp đáo hạn đã đi được bao nhiêu phần kỳ hạn */
+    const done=next?Math.min(1,Math.max(0,days(next.start,today())/days(next.start,next.end))):0;
+    const at=(f,r)=>{const a=(-210+240*f)*Math.PI/180;return[(100+r*Math.cos(a)).toFixed(1),(92+r*Math.sin(a)).toFixed(1)]};
+    const arc=f=>`M${at(0,74)}A74 74 0 ${240*f>180?1:0} 1 ${at(f,74)}`;
+    const ticks=Array.from({length:13},(_,i)=>`M${at(i/12,i%3?62:59)}L${at(i/12,66)}`).join('');
+    const dial=`<svg viewBox="0 0 200 142" role="img" aria-label="Kỳ hạn đã qua ${Math.round(done*100)}%">
+      <path d="${arc(1)}" fill="none" stroke="#e9e1d2" stroke-width="9" stroke-linecap="round"/>
+      ${done?`<path d="${arc(done)}" fill="none" stroke="var(--c-dep)" stroke-width="9" stroke-linecap="round"/>`:''}
+      <path d="${ticks}" stroke="#a8978a" stroke-width="1.4"/>
+      <path d="M100 92L${at(done,54)}" stroke="#8a6a2c" stroke-width="3.5" stroke-linecap="round"/>
+      <circle cx="100" cy="92" r="8" fill="#c9a14e" stroke="#8a6a2c" stroke-width="2"/>
+      <text x="100" y="132" text-anchor="middle" fill="currentColor" style="font:600 22px var(--serif)">${Math.round(done*100)}%</text></svg>`;
+    return`<div class="greet"><div><h2>Chào buổi ${part}, <em>sen</em></h2>
+      <div class="mute">${open.length} khoản tiết kiệm đang gửi, ${loans} khoản cho mượn chưa thu</div></div>
+      <div class="acts">${btn('cash-in','Nạp tiền','','pri')}${btn('dep-new','Gửi tiết kiệm','','')}${btn('loan-new','Cho mượn','','')}</div></div>
+    <div class="home">
+    <section class="a-sum panel"><div class="mute">Tổng tài sản</div><div class="total">${vnd(total)}</div>
       <div class="mute">Lãi tiết kiệm tạm tính: ${vnd(accrued)} (chưa cộng vào tổng)</div>
-      <div class="mute">${next?`Sắp đáo hạn: ${esc(next.name)}, ngày ${dmy(next.end)}`:'Chưa có khoản tiết kiệm nào đang gửi'}</div></div>
-      <div class="donut" style="--ring:${ring}" role="img" aria-label="Tỷ trọng các ví"></div></div>
-      <div class="acts">${btn('cash-in','Nạp tiền','','pri')}${btn('dep-new','Gửi tiết kiệm','','')}${btn('loan-new','Cho mượn','','')}</div></section>
-    <section class="a-wallets"><h2>Các ví</h2><div class="wallets">${parts.map(p=>`<button class="wal" style="--tone:${TONE[p[0]]}" data-act="go" data-id="${p[0]}">${ic(p[0],'art')}<span class="name">${p[1]}</span><span class="num">${vnd(p[2])}</span><span class="mute">${pos?Math.round(Math.max(0,p[2])/pos*100):0}% tài sản</span></button>`).join('')}</div></section>
-    <section class="a-prices panel"><h3>Giá đang tính</h3>${prices.map(p=>`<div class="line">${badge(TONE[p[0]],ic(p[1]))}<div><div class="mute">${p[2]}</div><b class="num">${price(p[3])}</b></div></div>`).join('')}</section>
+      <div style="margin-top:14px">${parts.map(p=>`<div class="share"><span>${p[1]}</span><span class="bar"><i style="width:${share(p[2])}%;background:${TONE[p[0]]}"></i></span><span>${share(p[2])}%</span></div>`).join('')}</div></section>
+    <section class="a-wallets wallets">${parts.map(p=>`<button class="wal" data-act="go" data-id="${p[0]}"><span class="head">${badge(TONE[p[0]],ic(p[0]))}${p[1]}</span><span class="num">${vnd(p[2])}</span>${pill(p)}</button>`).join('')}</section>
+    <section class="a-dial panel dial"><h3>Sắp đáo hạn</h3>${dial}
+      <div>${next?`<b>${esc(next.name)}</b><div class="mute">Ngày ${dmy(next.end)}, còn ${days(today(),next.end)} ngày</div>`:'<div class="mute">Chưa có khoản gửi nào</div>'}</div></section>
     <section class="a-recent panel"><h3>Giao dịch gần đây</h3>${recent.length?recent.map(t=>`<div class="line">${badge(TONE[t.k],ic(t.k))}<div><div class="t">${esc(t.title)}</div><div class="mute">${dmy(t.date)}</div></div><span class="num">${t.val}</span></div>`).join(''):'<div class="mute">Bấm "Nạp tiền" để ghi giao dịch đầu tiên.</div>'}</section>
+    <section class="a-prices panel"><h3>Giá đang tính</h3>${prices.map(p=>`<div class="line">${badge(TONE[p[0]],ic(p[0]))}<div>${p[1]}</div><span class="num">${price(p[2])}</span></div>`).join('')}</section>
     </div>`;
   },
   cash(){return hero(cashBal(),'Tiền mặt và tài khoản thanh toán',btn('cash-in','Nạp tiền','','pri')+btn('cash-out','Chi hoặc rút','',''),'Số dư ví VND')
@@ -406,7 +435,14 @@ function render(){
   $('[data-act=hide]').innerHTML=ic(cfg.hide?'off':'eye');
   $('header [data-act=refresh]').innerHTML=ic('sync');
   $('#view').innerHTML=views[tab]();
-  $('#nav').innerHTML=TABS.map(t=>`<button data-act="go" data-id="${t[0]}" class="${t[0]===tab?'on':''}">${ic(t[0])}${t[1]}</button>`).join('');
+  const now=new Date();
+  $('#date').innerHTML=`<b>${now.toLocaleDateString('vi-VN',{weekday:'long'})}</b>${now.toLocaleDateString('vi-VN')}`;
+  const item=t=>`<button data-act="go" data-id="${t[0]}" class="${t[0]===tab?'on':''}" ${t[0]===tab?'aria-current="page"':''}>${ic(t[0])}${t[1]}</button>`;
+  const total=cashBal()+coinVal()+goldVal()+depVal()+loanVal();
+  $('#nav').innerHTML=`<div class="side name"><svg aria-hidden="true"><use href="#cat"/></svg>Mèo tiết kiệm</div>`
+    +item(TABS[0])+'<div class="side group">Các ví</div>'+TABS.slice(1,6).map(item).join('')
+    +'<div class="side group">Khác</div>'+item(TABS[6])
+    +`<div class="side purse"><div class="mute">Tổng tài sản</div><b>${vnd(total)}</b></div>`;
 }
 
 /* ---------- form ---------- */

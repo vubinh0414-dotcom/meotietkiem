@@ -197,12 +197,30 @@ function commit(){
   mature(); store(KEY,db); cfg.dirty=true; saveCfg(); render();
   if(cfg.url&&cfg.auto){clearTimeout(pushTimer);pushTimer=setTimeout(()=>push(),1500)}
 }
-async function api(body){
+async function apiOnce(body){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),25000);
   try{
-    const r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:cfg.token,...body}),signal:c.signal});
-    const j=await r.json(); if(!j.ok&&!j.conflict) throw new Error(j.error||'Lỗi script'); return j;
+    let r,text;
+    try{r=await fetch(cfg.url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({token:cfg.token,...body}),signal:c.signal});text=await r.text()}
+    catch(e){throw Object.assign(new Error('không gọi được Apps Script. Vào Cài đặt, bấm Kiểm tra kết nối.'),{net:true})}
+    let j;try{j=JSON.parse(text)}catch(e){throw new Error('Apps Script trả về trang lỗi (HTTP '+r.status+'), không phải dữ liệu.')}
+    if(!j.ok&&!j.conflict)throw new Error(j.error||'Lỗi script'); return j;
   }finally{clearTimeout(t)}
+}
+async function api(body){
+  try{return await apiOnce(body)}
+  catch(e){ /* mạng chập chờn khi app vừa mở lại; không tự gửi lại lệnh ghi */
+    if(!e.net||body.action==='backup')throw e;
+    await new Promise(ok=>setTimeout(ok,1500));return apiOnce(body)}
+}
+async function checkConnection(){
+  syncMsg='Đang kiểm tra kết nối…';render();
+  try{
+    const j=await api({action:'restore'});
+    syncMsg='';render();
+    alert('Kết nối tốt. '+(j.data?'Trên Google đã có bản backup.':'Trên Google chưa có bản backup, bấm Đẩy lên.'));
+    await pull(false);if(cfg.dirty&&!syncMsg)push();
+  }catch(e){syncMsg='⚠️ Chưa sync được: '+e.message;render();alert(e.net?'Không gọi được script. Bấm "Mở link script" để xem lý do.':e.message)}
 }
 let pushing=false;
 async function push(force){
@@ -221,7 +239,8 @@ async function pull(manual){
   if(!cfg.url)return;
   try{
     const j=await api({action:'restore'});
-    if(!j.data){if(manual)alert('Trên Google chưa có bản backup.');return}
+    syncMsg='';
+    if(!j.data){if(manual)alert('Trên Google chưa có bản backup.');render();return}
     if(!valid(j.data))throw new Error('File backup không đúng định dạng');
     if(manual){if(confirm('Thay dữ liệu trên máy này bằng bản trên Google?'))adopt(j)}
     else if(j.rev!==cfg.rev){
@@ -238,33 +257,40 @@ async function getJSON(url){
   const c=new AbortController(),t=setTimeout(()=>c.abort(),10000);
   try{const r=await fetch(url,{signal:c.signal,cache:'no-store'});if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(t)}
 }
-let loadingPx=false, pxMsg='';
-async function refreshPrices(){
-  if(loadingPx)return; loadingPx=true; pxMsg=''; render();
+let loadingPx=false, pxMsg='', coinTried=0;
+/* BTC và USDT theo VND: CoinGecko, hỏng thì Coinbase */
+async function coinPrices(){
+  try{
+    const j=await getJSON('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,tether&vs_currencies=vnd');
+    if(j.bitcoin.vnd>0&&j.tether.vnd>0)return{btc:j.bitcoin.vnd,usdt:j.tether.vnd,src:'CoinGecko'};
+  }catch(e){}
+  const rate=async c=>+(await getJSON('https://api.coinbase.com/v2/exchange-rates?currency='+c)).data.rates.VND;
+  const[btc,usdt]=await Promise.all([rate('BTC'),rate('USDT')]);
+  if(!(btc>0&&usdt>0))throw new Error('no price');
+  return{btc,usdt,src:'Coinbase'};
+}
+/* force = bấm nút làm mới. Giá vàng chỉ lấy tới khi thành công 1 lần trong ngày. */
+async function refreshPrices(force){
+  if(loadingPx)return;
+  const needCoin=force||Date.now()-coinTried>60000;
+  const needGold=!!cfg.url&&px.goldDay!==today();
+  if(!needCoin&&!needGold)return;
+  loadingPx=true; pxMsg=''; render();
   const now=new Date().toLocaleString('vi-VN'), fail=[];
-  const btcJob=(async()=>{
-    for(const host of ['https://data-api.binance.vision','https://api.binance.com']){
-      try{const j=await getJSON(host+'/api/v3/ticker/price?symbol=BTCUSDT');if(+j.price>0){px.btc=+j.price;px.btcAt=now;return}}catch(e){}
-    }
-    fail.push('BTC');
+  const coinJob=needCoin&&(async()=>{
+    coinTried=Date.now();
+    try{const p=await coinPrices();Object.assign(px,{usdt:p.usdt,btc:p.btc/p.usdt,usdtSrc:p.src+', '+now,btcAt:p.src+', '+now})}
+    catch(e){fail.push('coin')}
   })();
-  const gsJob=(async()=>{
-    let gotUsdt=false,gotGold=false;
-    if(cfg.url){
-      try{
-        const j=await api({action:'prices'});
-        if(j.usdt>0){px.usdt=j.usdt;px.usdtSrc='Binance P2P · '+now;gotUsdt=true}
-        if(j.gold&&j.gold.sjc&&j.gold.k24){px.sjc=j.gold.sjc;px.k24=j.gold.k24;px.goldAt=j.gold.at||now;px.goldSrc='BTMH (qua giavang.org)';gotGold=true}
-      }catch(e){}
-      if(!gotGold)fail.push('vàng');
-    }
-    if(!gotUsdt){
-      try{const j=await getJSON('https://api.coingecko.com/api/v3/simple/price?ids=tether&vs_currencies=vnd');
-        if(j.tether.vnd>0){px.usdt=j.tether.vnd;px.usdtSrc='CoinGecko (dự phòng) · '+now}else fail.push('USDT')}
-      catch(e){fail.push('USDT')}
-    }
+  const goldJob=needGold&&(async()=>{
+    try{
+      const g=(await api({action:'prices'})).gold;
+      if(!(g&&g.sjc&&g.k24))throw new Error('no gold');
+      Object.assign(px,{sjc:g.sjc,k24:g.k24,goldAt:g.at||now,goldSrc:'BTMH (qua giavang.org)',goldDay:today()});
+      store('taisan.px',px); /* lưu ngay, không chờ giá coin */
+    }catch(e){fail.push('vàng')}
   })();
-  await Promise.all([btcJob,gsJob]);
+  await Promise.all([coinJob,goldJob]);
   pxMsg=fail.length?`Không lấy được giá ${fail.join(', ')}, đang dùng giá cũ.`:'';
   store('taisan.px',px); loadingPx=false; render();
 }
@@ -345,9 +371,9 @@ const views={
   },
   cash(){return hero(cashBal(),'Tiền mặt và tài khoản thanh toán',btn('cash-in','Nạp tiền','','pri')+btn('cash-out','Chi hoặc rút','',''),'Số dư ví VND')
     +history(db.cash,t=>`<b class="${t.amount>=0?'up':'down'}">${t.amount>=0?'+':''}${vnd(t.amount)}</b><div>${esc(t.note)}</div>`,'cash')},
-  coin(){return hero(coinVal(),`1 USDT = ${price(px.usdt)} (${esc(px.usdtSrc)})<br>1 BTC = ${px.btc?px.btc.toLocaleString('vi-VN')+' USDT (Binance, '+esc(px.btcAt)+')':'chưa có'}<br>${pnlSummary(db.coins,['USDT','BTC'])}`,'','Giá trị coin')
+  coin(){return hero(coinVal(),`1 USDT = ${price(px.usdt)} (${esc(px.usdtSrc)})<br>1 BTC = ${px.btc?px.btc.toLocaleString('vi-VN')+' USDT ('+esc(px.btcAt)+')':'chưa có'}<br>${pnlSummary(db.coins,['USDT','BTC'])}`,'','Giá trị coin')
     +asset([['USDT','USDT','USDT'],['BTC','Bitcoin','BTC']],db.coins,coinVal(),'coin')},
-  gold(){return hero(goldVal(),`Theo giá tiệm ${cfg.side==='buy'?'mua vào (số tiền thu được nếu bán)':'bán ra'}<br>Nguồn: ${esc(px.goldSrc)}, ${esc(px.goldAt)}<br>${pnlSummary(db.gold,['sjc','k24'])}`,btn('gold-price','Sửa giá tay','',''),'Giá trị vàng')
+  gold(){return hero(goldVal(),`Theo giá tiệm ${cfg.side==='buy'?'mua vào (số tiền thu được nếu bán)':'bán ra'}<br>Nguồn: ${esc(px.goldSrc)}, ${esc(px.goldAt)}${px.goldDay===today()?'. Mai mới lấy giá mới.':''}<br>${pnlSummary(db.gold,['sjc','k24'])}`,btn('gold-price','Sửa giá tay','',''),'Giá trị vàng')
     +asset([['sjc','Vàng miếng SJC','chỉ'],['k24','Vàng 24K (Kim Gia Bảo)','chỉ']],db.gold,goldVal(),'gold')},
   dep(){
     const open=openDeps().sort((a,b)=>a.end.localeCompare(b.end)),done=db.deposits.filter(d=>d.closed);
@@ -368,7 +394,7 @@ const views={
       <div class="acts">${left(l)>0?btn('loan-repay','Nhận trả',l.id,'sm pri'):''}${btn('loan-del','Xoá',l.id,'sm bad')}</div></div>`).join(''):empty('Chưa cho ai mượn.'))+'</div>';
   },
   set(){return`<div class="list"><div class="card"><b>Google Sheet / Drive</b><div class="mute">${cfg.url?`Đã nối. Sync gần nhất: ${esc(cfg.syncedAt||'chưa')}${cfg.dirty?', còn thay đổi chưa đẩy lên':''}`:'Chưa nối (xem file HUONG-DAN).'}</div>
-    <div class="acts">${btn('sync-setup','Cấu hình','','sm pri')}${cfg.url?btn('sync-push','Đẩy lên')+btn('sync-pull','Tải về')+btn('sync-force','Ghi đè Google','','sm bad'):''}</div></div>
+    <div class="acts">${btn('sync-setup','Cấu hình','','sm pri')}${cfg.url?btn('sync-check','Kiểm tra kết nối')+btn('sync-push','Đẩy lên')+btn('sync-pull','Tải về')+btn('sync-force','Ghi đè Google','','sm bad'):''}</div>${cfg.url?`<div style="margin-top:10px"><a href="${esc(cfg.url)}" target="_blank" rel="noopener">Mở link script</a></div>`:''}</div>
     <div class="card"><b>File dự phòng</b><div class="acts">${btn('export','Xuất file JSON')}${btn('import','Nhập file JSON')}</div></div>
     <div class="card"><b>Danh bạ</b><div class="mute">${load(CONTACTS,[]).length} liên hệ đã nhập (chỉ lưu trên máy này)</div><div class="acts">${btn('vcf','Nhập file .vcf')}${btn('vcf-clear','Xoá danh bạ đã nhập')}</div></div>
     <div class="card"><b>Định giá vàng</b><div class="mute">Đang theo giá tiệm ${cfg.side==='buy'?'mua vào':'bán ra'}</div><div class="acts">${btn('side',cfg.side==='buy'?'Đổi sang giá bán ra':'Đổi sang giá mua vào')}</div></div></div>`},
@@ -552,7 +578,8 @@ async function exportFile(){
 const acts={
   go:id=>{tab=id;render();scrollTo(0,0)},
   hide:()=>{cfg.hide=!cfg.hide;saveCfg();render()},
-  refresh:()=>refreshPrices(),
+  refresh:()=>refreshPrices(true),
+  'sync-check':()=>checkConnection(),
   close:()=>$('#dlg').close(),
   'cash-in':()=>cashForm(false),'cash-out':()=>cashForm(true),
   'del-cash':id=>{if(confirm('Xoá dòng này? Số dư ví thay đổi theo, khoản liên quan (tiết kiệm, vàng…) giữ nguyên.')){db.cash=db.cash.filter(x=>x.id!==id);commit()}},
@@ -562,7 +589,7 @@ const acts={
     {name:'a',label:'SJC · tiệm mua vào',type:'money',value:px.sjc.buy},{name:'b',label:'SJC · tiệm bán ra',type:'money',value:px.sjc.sell},
     {name:'c',label:'24K · tiệm mua vào',type:'money',value:px.k24.buy},{name:'d',label:'24K · tiệm bán ra',type:'money',value:px.k24.sell}],v=>{
     if(!(v.a&&v.b&&v.c&&v.d))return'Nhập đủ 4 giá.';
-    Object.assign(px,{sjc:{buy:v.a,sell:v.b},k24:{buy:v.c,sell:v.d},goldSrc:'nhập tay',goldAt:new Date().toLocaleString('vi-VN')});store('taisan.px',px);
+    Object.assign(px,{sjc:{buy:v.a,sell:v.b},k24:{buy:v.c,sell:v.d},goldSrc:'nhập tay',goldDay:today(),goldAt:new Date().toLocaleString('vi-VN')});store('taisan.px',px);
   }),
   'dep-new':()=>depForm(),'dep-withdraw':id=>withdraw(id),
   'dep-del':id=>{if(confirm('Xoá khoản này? Tiền ví VND không thay đổi.')){db.deposits=db.deposits.filter(x=>x.id!==id);commit()}},

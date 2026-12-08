@@ -60,7 +60,8 @@ a{color:var(--c-vnd)}
 .a-sum{grid-area:sum}.a-wallets{grid-area:wallets}.a-dial{grid-area:dial}.a-recent{grid-area:recent}.a-prices{grid-area:prices}
 .wallets{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .wal{display:flex;flex-direction:column;align-items:flex-start;text-align:left;border-radius:16px;padding:13px;background:var(--card);border-color:var(--line);box-shadow:var(--lift);font-weight:400;min-width:0}
-.wal:last-child:nth-child(odd){grid-column:1/-1}
+.wal:first-child{grid-column:1/-1;flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:12px;row-gap:6px}
+.wal:first-child .num{margin:0 0 0 auto}.wal:first-child .pill{flex-basis:100%;background:none;padding:0;text-align:right}
 .wal .head{display:flex;align-items:center;gap:8px;font-weight:600;font-size:12.5px;color:var(--mute)}
 .wal .num{font:600 clamp(15px,4.4vw,19px)/1.3 var(--serif);font-variant-numeric:lining-nums tabular-nums;margin:10px 0 6px}
 .pill{font-size:11.5px;font-weight:600;border-radius:6px;padding:2px 7px;background:#ece5d6;color:var(--mute)}
@@ -81,7 +82,7 @@ nav button.on{background:linear-gradient(#fbf6ea,#eadfc8);color:#3a261f;font-wei
 nav .side{display:none}
 
 @media (max-width:359px){nav button{font-size:8px}}
-@media (min-width:640px){.wallets{grid-template-columns:repeat(3,minmax(0,1fr))}.wal:last-child:nth-child(odd){grid-column:auto}}
+@media (min-width:640px){.wallets{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media (min-width:980px){
  .shell{max-width:1360px;padding:18px 22px 28px 262px}
  nav{top:14px;bottom:14px;left:max(14px,calc(50% - 666px));right:auto;margin:0;width:226px;flex-direction:column;align-items:stretch;gap:3px;padding:16px 12px;overflow-y:auto;outline-offset:-6px}
@@ -94,8 +95,8 @@ nav .side{display:none}
  nav .purse b{display:block;font:600 17px/1.4 var(--serif);overflow-wrap:anywhere}
  header{padding:10px 14px}.logo,.brand strong{display:none}h1{font:600 17px/1.3 var(--serif);color:var(--ink)}
  .date{display:block;text-align:right;font-size:11.5px;color:var(--mute);line-height:1.35}.date b{display:block;font:600 15px var(--serif);color:var(--ink)}
- .wallets{grid-template-columns:repeat(5,minmax(0,1fr))}.wal .num{font-size:clamp(14px,1.35vw,19px)}
- .home{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"wallets wallets wallets wallets wallets wallets" "sum sum sum sum dial dial" "recent recent recent prices prices prices"}
+ .wal .num{font-size:clamp(14px,1.35vw,19px)}
+ .home{grid-template-columns:repeat(6,minmax(0,1fr));grid-template-areas:"sum sum sum sum dial dial" "wallets wallets wallets wallets wallets wallets" "recent recent recent prices prices prices"}
 }
 dialog{border:1px solid var(--line);border-radius:18px;background:var(--card);color:var(--ink);width:min(94vw,440px);padding:20px;box-shadow:0 30px 70px #2a181270}
 dialog::backdrop{background:#3a261f80;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}

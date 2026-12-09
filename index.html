@@ -120,6 +120,7 @@ input[type=checkbox]{width:auto;margin-right:8px;accent-color:var(--green);box-s
 .keys{display:grid;grid-template-columns:repeat(3,68px);gap:12px}
 .keys button{height:62px;padding:0;border-radius:18px;font:600 23px var(--serif)}
 #lock .link{background:none;border:0;box-shadow:none;color:#e8d3b8;text-decoration:underline;font-weight:500}
+#lock button:not(.link){color:#33211b}
 body.locked>:not(#lock):not(script){visibility:hidden}
 body.away>:not(script){filter:blur(18px)}
 /* ---------- giao diện tối ---------- */
@@ -144,6 +145,7 @@ body.away>:not(script){filter:blur(18px)}
 [data-theme=dark] nav button.on{background:linear-gradient(#f0e4cc,#d9c8a6);color:#33211b}
 [data-theme=dark] nav .purse .mute{color:#6d5a4c}
 [data-theme=dark] #lock .link{background:none;border:0;box-shadow:none}
+[data-theme=dark] #lock button:not(.link){color:#f3e7d6}
 </style>
 </head>
 <body>

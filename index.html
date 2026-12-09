@@ -9,8 +9,13 @@
 <meta name="theme-color" content="#ddd3c3">
 <link rel="icon" href="icon.png?v=2">
 <link rel="apple-touch-icon" href="icon.png?v=2">
+<link rel="manifest" href="manifest.webmanifest">
 <title>Mèo tiết kiệm</title>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Fraunces:ital,opsz,wght@0,9..144,600;1,9..144,500&display=swap" rel="stylesheet">
+<script>
+(function(){var t='';try{t=JSON.parse(localStorage.getItem('taisan.theme'))||''}catch(e){}
+if(t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.dataset.theme='dark'})();
+</script>
 <style>
 :root{color-scheme:light;--ink:#2f221c;--mute:#76665a;--line:#e3d9c9;--card:#fbf8f2;--paper:#ddd3c3;--leather:#46302a;--cream:#f3ead8;--green:#2f5a43;--bad:#ac372c;--good:#2c7249;--cat:#c9a14e;
 --c-vnd:#3d6c99;--c-coin:#b9661f;--c-gold:#9c7716;--c-dep:#2f7452;--c-loan:#7b4f8e;
@@ -105,6 +110,40 @@ label{display:block;margin-top:12px;font-size:12.5px;color:var(--mute)}
 input,select{width:100%;margin-top:4px;padding:10px 12px;border:1px solid #d6cab6;border-radius:10px;background:#fff;box-shadow:0 1px 3px #4a32201a inset;font-size:16px}
 input[type=checkbox]{width:auto;margin-right:8px;accent-color:var(--green);box-shadow:none}
 .err{color:var(--bad);font-size:13px;margin-top:8px}
+/* màn khoá */
+#lock{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:20px;overflow:auto;color:#f3e7d6;background:linear-gradient(#54382f,#33211c)}
+#lock[hidden]{display:none}
+#lock>svg{width:92px;height:92px;flex:none}
+#lock strong{font:600 22px var(--serif)}
+#lockmsg{min-height:21px;font-size:13px;color:#e8d3b8;text-align:center}
+.dots{display:flex;gap:12px;height:14px}.dots i{width:13px;height:13px;border-radius:50%;border:1.5px solid #d8b98f}.dots i.on{background:#d8b98f}
+.keys{display:grid;grid-template-columns:repeat(3,68px);gap:12px}
+.keys button{height:62px;padding:0;border-radius:18px;font:600 23px var(--serif)}
+#lock .link{background:none;border:0;box-shadow:none;color:#e8d3b8;text-decoration:underline;font-weight:500}
+body.locked>:not(#lock):not(script){visibility:hidden}
+body.away>:not(script){filter:blur(18px)}
+/* ---------- giao diện tối ---------- */
+:root[data-theme=dark]{--track:#44342d;color-scheme:dark;--ink:#f1e7da;--mute:#b3a193;--line:#44342d;--card:#2a201c;--paper:#171110;--green:#8fcaa6;--bad:#ff9d8f;--good:#85d3a1;
+--c-vnd:#82b4e4;--c-coin:#eb9a52;--c-gold:#d9b348;--c-dep:#6cc796;--c-loan:#c096d6;--lift:0 1px 0 #ffffff0d inset,0 10px 22px -10px #000c}
+[data-theme=dark] body{background:radial-gradient(120% 90% at 50% 0,#251b17,#140f0d) fixed var(--paper)}
+[data-theme=dark] button{background:linear-gradient(#3d2f29,#31251f);border-color:#55423a;box-shadow:0 1px 2px #0008,0 1px 0 #ffffff12 inset}
+[data-theme=dark] button:hover{filter:brightness(1.12)}
+[data-theme=dark] button.pri{background:linear-gradient(#3f7457,#2d573f);border-color:#4c8566;color:#fff}
+[data-theme=dark] button.gold{background:radial-gradient(circle at 35% 30%,#e8cd84,#a9822f);border-color:#8a6a2c;color:#33230a}
+[data-theme=dark] .wal{background:var(--card);border-color:var(--line);box-shadow:var(--lift)}
+[data-theme=dark] .badge{background:linear-gradient(#3a2d27,#2f231e)}
+[data-theme=dark] .bar{background:#44342d}
+[data-theme=dark] .pill{background:#3b2e28}
+[data-theme=dark] .pill.up{background:#1f3a2b}[data-theme=dark] .pill.down{background:#46241f}
+[data-theme=dark] #status:not(:empty){background:#3d3014;border-color:#6b5420;color:#f2d995}
+[data-theme=dark] input,[data-theme=dark] select{background:#1c1512;border-color:#55423a}
+[data-theme=dark] input[type=checkbox]{accent-color:#4c8566}
+[data-theme=dark] dialog::backdrop{background:#000a}
+[data-theme=dark] nav{box-shadow:0 10px 24px -8px #000}
+[data-theme=dark] nav button{background:none;border-color:transparent;box-shadow:none}
+[data-theme=dark] nav button.on{background:linear-gradient(#f0e4cc,#d9c8a6);color:#33211b}
+[data-theme=dark] nav .purse .mute{color:#6d5a4c}
+[data-theme=dark] #lock .link{background:none;border:0;box-shadow:none}
 </style>
 </head>
 <body>
@@ -122,6 +161,7 @@ input[type=checkbox]{width:auto;margin-right:8px;accent-color:var(--green);box-s
 <nav id="nav"></nav>
 <dialog id="dlg"><form id="form" novalidate></form></dialog>
 <input type="file" id="file" hidden>
+<div id="lock" role="dialog" aria-modal="true" aria-label="Mở khoá Mèo tiết kiệm" hidden></div>
 
 <script>
 'use strict';
@@ -379,7 +419,7 @@ const views={
     const arc=f=>`M${at(0,74)}A74 74 0 ${240*f>180?1:0} 1 ${at(f,74)}`;
     const ticks=Array.from({length:13},(_,i)=>`M${at(i/12,i%3?62:59)}L${at(i/12,66)}`).join('');
     const dial=`<svg viewBox="0 0 200 142" role="img" aria-label="Kỳ hạn đã qua ${Math.round(done*100)}%">
-      <path d="${arc(1)}" fill="none" stroke="#e9e1d2" stroke-width="9" stroke-linecap="round"/>
+      <path d="${arc(1)}" fill="none" stroke="var(--track,#e9e1d2)" stroke-width="9" stroke-linecap="round"/>
       ${done?`<path d="${arc(done)}" fill="none" stroke="var(--c-dep)" stroke-width="9" stroke-linecap="round"/>`:''}
       <path d="${ticks}" stroke="#a8978a" stroke-width="1.4"/>
       <path d="M100 92L${at(done,54)}" stroke="#8a6a2c" stroke-width="3.5" stroke-linecap="round"/>
@@ -423,7 +463,8 @@ const views={
       <div><div class="num">${left(l)>0?vnd(left(l)):'Đã trả đủ'}</div><div class="mute">gốc ${vnd(l.amount)}</div>${left(l)>0&&l.due&&l.due<today()?'<div class="down">Quá hẹn</div>':''}</div></div>
       <div class="acts">${left(l)>0?btn('loan-repay','Nhận trả',l.id,'sm pri'):''}${btn('loan-del','Xoá',l.id,'sm bad')}</div></div>`).join(''):empty('Chưa cho ai mượn.'))+'</div>';
   },
-  set(){return`<div class="list"><div class="card"><b>Google Sheet / Drive</b><div class="mute">${cfg.url?`Đã nối. Sync gần nhất: ${esc(cfg.syncedAt||'chưa')}${cfg.dirty?', còn thay đổi chưa đẩy lên':''}`:'Chưa nối (xem file HUONG-DAN).'}</div>
+  set(){const l=getLock();return`<div class="list"><div class="card"><b>Giao diện</b><div class="acts">${[['','Theo máy'],['light','Sáng'],['dark','Tối']].map(([v,n])=>`<button class="sm ${theme()===v?'pri':''}" data-act="theme" data-id="${v}" aria-pressed="${theme()===v}">${n}</button>`).join('')}</div></div><div class="card"><b>Khoá app</b><div class="mute">${l?'Đang bật. Tự khoá khi rời app quá 30 giây.':'Chưa bật. Ai mở app cũng xem được.'}</div>
+    <div class="acts">${l?btn('lock-now','Khoá ngay','','sm pri')+btn(l.cred?'bio-off':'bio-on',l.cred?'Tắt vân tay / Face ID':'Bật vân tay / Face ID')+btn('pin-set','Đổi mã PIN')+btn('pin-off','Tắt khoá','','sm bad'):btn('pin-set','Đặt mã PIN','','sm pri')}</div></div><div class="card"><b>Google Sheet / Drive</b><div class="mute">${cfg.url?`Đã nối. Sync gần nhất: ${esc(cfg.syncedAt||'chưa')}${cfg.dirty?', còn thay đổi chưa đẩy lên':''}`:'Chưa nối (xem file HUONG-DAN).'}</div>
     <div class="acts">${btn('sync-setup','Cấu hình','','sm pri')}${cfg.url?btn('sync-check','Kiểm tra kết nối')+btn('sync-push','Đẩy lên')+btn('sync-pull','Tải về')+btn('sync-force','Ghi đè Google','','sm bad'):''}</div>${cfg.url?`<div style="margin-top:10px"><a href="${esc(cfg.url)}" target="_blank" rel="noopener">Mở link script</a></div>`:''}</div>
     <div class="card"><b>File dự phòng</b><div class="acts">${btn('export','Xuất file JSON')}${btn('import','Nhập file JSON')}</div></div>
     <div class="card"><b>Danh bạ</b><div class="mute">${load(CONTACTS,[]).length} liên hệ đã nhập (chỉ lưu trên máy này)</div><div class="acts">${btn('vcf','Nhập file .vcf')}${btn('vcf-clear','Xoá danh bạ đã nhập')}</div></div>
@@ -611,8 +652,118 @@ async function exportFile(){
   const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
 }
 
+/* ---------- khoá app: chỉ che màn hình trên máy này, không mã hoá dữ liệu ---------- */
+const LOCK='taisan.lock';
+const getLock=()=>load(LOCK,null);
+const b64=u=>btoa(String.fromCharCode(...new Uint8Array(u)));
+const unb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function pinHash(pin,salt){
+  const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveBits']);
+  return b64(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:unb64(salt),iterations:150000},k,256));
+}
+let typed='', checking=false;
+/* sai 5 lần thì phải chờ, càng sai chờ càng lâu */
+async function tryPin(pin){
+  const l=getLock(); if(!l)return{ok:true};
+  const wait=Math.ceil(((l.until||0)-Date.now())/1000);
+  if(wait>0)return{msg:`Sai nhiều lần. Chờ ${wait} giây.`};
+  const ok=await pinHash(pin,l.salt)===l.hash;
+  l.fails=ok?0:(l.fails||0)+1; l.until=!ok&&l.fails>=5?Date.now()+30000*(l.fails-4):0;
+  store(LOCK,l);
+  return ok?{ok:true}:{msg:l.until?`Sai nhiều lần. Chờ ${Math.round((l.until-Date.now())/1000)} giây.`:'Sai mã PIN.'};
+}
+function drawDots(){const l=getLock();$('#lock .dots').innerHTML=Array.from({length:l.len},(_,i)=>`<i class="${i<typed.length?'on':''}"></i>`).join('')}
+function lockNow(){
+  const l=getLock(); if(!l)return;
+  $('#dlg').close(); typed='';
+  $('#lock').innerHTML=`<svg aria-hidden="true"><use href="#cat"/></svg><strong>Mèo tiết kiệm</strong><div id="lockmsg" role="status">Nhập mã PIN</div><div class="dots"></div>
+    <div class="keys">${[1,2,3,4,5,6,7,8,9,'',0,'⌫'].map(k=>k===''?'<span></span>':`<button data-act="key" data-id="${k}" ${k==='⌫'?'aria-label="Xoá số"':''}>${k}</button>`).join('')}</div>
+    ${l.cred?'<button data-act="bio-open">Mở bằng vân tay / Face ID</button>':''}<button class="link" data-act="forgot">Quên mã PIN</button>`;
+  $('#lock').hidden=false; document.body.classList.add('locked'); drawDots();
+}
+function unlock(){$('#lock').hidden=true;$('#lock').innerHTML='';document.body.classList.remove('locked')}
+async function pressKey(k){
+  if(checking)return;
+  const l=getLock();
+  typed=k==='⌫'?typed.slice(0,-1):(typed+k).slice(0,l.len); drawDots();
+  if(typed.length<l.len)return;
+  checking=true; $('#lockmsg').textContent='Đang kiểm tra…';
+  const r=await tryPin(typed); checking=false; typed='';
+  if(r.ok)unlock(); else{$('#lockmsg').textContent=r.msg;drawDots()}
+}
+document.addEventListener('keydown',e=>{
+  if($('#lock').hidden)return;
+  if(/^\d$/.test(e.key))pressKey(e.key); else if(e.key==='Backspace')pressKey('⌫');
+});
+async function bioAvailable(){
+  try{return !!window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){return false}
+}
+async function bioOn(){
+  if(!await bioAvailable())return alert('Trình duyệt hoặc máy này không hỗ trợ vân tay / Face ID cho web.');
+  try{
+    const c=await navigator.credentials.create({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),rp:{name:'Mèo tiết kiệm'},
+      user:{id:crypto.getRandomValues(new Uint8Array(16)),name:'meo-tiet-kiem',displayName:'Mèo tiết kiệm'},
+      pubKeyCredParams:[{type:'public-key',alg:-7},{type:'public-key',alg:-257}],
+      authenticatorSelection:{authenticatorAttachment:'platform',userVerification:'required'},timeout:60000}});
+    const l=getLock();l.cred=b64(c.rawId);store(LOCK,l);render();alert('Đã bật. Mã PIN vẫn dùng được khi vân tay lỗi.');
+  }catch(e){alert('Chưa bật được vân tay / Face ID.')}
+}
+async function bioOpen(){
+  const l=getLock();
+  try{
+    const a=await navigator.credentials.get({publicKey:{challenge:crypto.getRandomValues(new Uint8Array(32)),
+      allowCredentials:[{type:'public-key',id:unb64(l.cred)}],userVerification:'required',timeout:60000}});
+    if(!(new Uint8Array(a.response.authenticatorData)[32]&4))throw new Error('no uv');
+    unlock();
+  }catch(e){$('#lockmsg').textContent='Chưa nhận được. Thử lại hoặc nhập mã PIN.'}
+}
+/* form nhập PIN trong Cài đặt */
+function pinForm(mode){
+  const form=$('#form'), has=!!getLock(), off=mode==='off';
+  const inp=(name,label)=>`<label>${label}<input name="${name}" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label>`;
+  form.oninput=null;
+  form.innerHTML=`<b>${off?'Tắt khoá app':has?'Đổi mã PIN':'Đặt mã PIN'}</b>${has?inp('old','Mã PIN hiện tại'):''}${off?'':inp('pin','Mã PIN mới (4 đến 6 số)')+inp('again','Nhập lại mã PIN mới')}<div class="err"></div><div class="acts"><button class="pri">${off?'Tắt khoá':'Lưu'}</button><button type="button" data-act="close">Huỷ</button></div>`;
+  form.onsubmit=async e=>{e.preventDefault();
+    const err=t=>form.querySelector('.err').textContent=t, el=form.elements, pin=off?'':el.pin.value;
+    if(!off){if(!/^\d{4,6}$/.test(pin))return err('Mã PIN gồm 4 đến 6 chữ số.');if(pin!==el.again.value)return err('Hai lần nhập không khớp.')}
+    if(has){const r=await tryPin(el.old.value);if(!r.ok)return err(r.msg)}
+    if(off){try{localStorage.removeItem(LOCK)}catch(x){}}
+    else{const salt=b64(crypto.getRandomValues(new Uint8Array(16)));store(LOCK,{salt,hash:await pinHash(pin,salt),len:pin.length,cred:getLock()?.cred||''})}
+    $('#dlg').close();render();
+  };
+  $('#dlg').showModal();
+}
+function forgotPin(){
+  if(!confirm('Quên mã PIN thì phải XOÁ toàn bộ dữ liệu app trên máy này. Chỉ lấy lại được nếu đã backup lên Google hoặc xuất file JSON. Tiếp tục?'))return;
+  if(!confirm('Chắc chắn xoá?'))return;
+  clearTimeout(pushTimer);
+  [KEY,CFG,CONTACTS,LOCK].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});
+  location.reload();
+}
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{
+  if(!getLock())return;
+  if(document.hidden){hiddenAt=Date.now();document.body.classList.add('away')} /* che ảnh xem trước khi chuyển app */
+  else{document.body.classList.remove('away');if(hiddenAt&&Date.now()-hiddenAt>30000)lockNow()} /* chọn file, danh bạ nhanh thì không khoá */
+});
+
+/* ---------- giao diện sáng / tối (lưu riêng từng máy) ---------- */
+const darkQuery=matchMedia('(prefers-color-scheme: dark)');
+const theme=()=>load('taisan.theme','');
+function applyTheme(){
+  const dark=theme()==='dark'||(theme()!=='light'&&darkQuery.matches);
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  $('meta[name=theme-color]').content=dark?'#171110':'#ddd3c3';
+}
+darkQuery.addEventListener('change',applyTheme);
+applyTheme();
+
 /* ---------- sự kiện ---------- */
 const acts={
+  theme:t=>{store('taisan.theme',t);applyTheme();render()},
+  key:k=>pressKey(k),'bio-open':()=>bioOpen(),forgot:()=>forgotPin(),
+  'pin-set':()=>pinForm('set'),'pin-off':()=>pinForm('off'),'lock-now':()=>lockNow(),
+  'bio-on':()=>bioOn(),'bio-off':()=>{const l=getLock();l.cred='';store(LOCK,l);render()},
   go:id=>{tab=id;render();scrollTo(0,0)},
   hide:()=>{cfg.hide=!cfg.hide;saveCfg();render()},
   refresh:()=>refreshPrices(true),
@@ -663,6 +814,7 @@ async function start(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('#dlg').open)start()});
 navigator.storage?.persist?.();
+lockNow();
 start();
 </script>
 </body>
